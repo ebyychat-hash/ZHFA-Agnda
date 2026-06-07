@@ -1,0 +1,647 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Analyst — Development Journal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&display=swap');
+
+  :root{
+    --bg1:#f6f2e9; --bg2:#fbf9f3; --bg3:#eef3ec;
+    --surface:#fffdf8; --surface-2:#f7f3ea;
+    --ink:#33302a; --ink-soft:#5d574c; --muted:#938b7c;
+    --line:#e8e1d2; --line-soft:#f0e9d8;
+    --primary:#2f9b71; --primary-deep:#23805d; --primary-soft:#e4f3ea;
+    --amber:#c98a2b; --amber-soft:#fbefd7;
+    --rest:#b6ae9e; --rest-soft:#efeadf;
+    --clay:#c77f5d;
+    --ring-track:#ece5d6;
+    --shadow-sm:0 1px 2px rgba(78,66,42,.05), 0 2px 8px rgba(78,66,42,.05);
+    --shadow:0 4px 14px rgba(78,66,42,.07), 0 14px 40px rgba(78,66,42,.06);
+    --radius:20px; --radius-sm:13px;
+    --maxw:1000px;
+  }
+  [data-theme="dim"]{
+    --bg1:#2b2823; --bg2:#322e28; --bg3:#2a2e2a;
+    --surface:#363129; --surface-2:#2f2a23;
+    --ink:#f1ece1; --ink-soft:#d6cdba; --muted:#a99f8c;
+    --line:#473f33; --line-soft:#3d362c;
+    --primary:#5cc79c; --primary-deep:#46b487; --primary-soft:#26352c;
+    --amber:#e3b15a; --amber-soft:#3a2f18;
+    --rest:#7c7363; --rest-soft:#3a342b;
+    --ring-track:#433c30;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.16);
+    --shadow:0 4px 14px rgba(0,0,0,.22), 0 14px 40px rgba(0,0,0,.24);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Nunito',system-ui,sans-serif; color:var(--ink); line-height:1.6;
+    background:
+      radial-gradient(1200px 600px at 12% -8%, var(--bg3), transparent 60%),
+      radial-gradient(1000px 700px at 100% 0%, var(--bg2), transparent 55%),
+      linear-gradient(160deg, var(--bg1), var(--bg2));
+    background-attachment:fixed; min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  /* subtle paper grain */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  }
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+  /* ---- top progress hairline ---- */
+  #topbar{position:fixed;top:0;left:0;height:4px;width:100%;z-index:55;background:transparent}
+  #topbar>div{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--primary-deep));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+  header.site{
+    position:relative;z-index:10;max-width:var(--maxw);margin:0 auto;padding:30px 22px 8px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  }
+  .brand .eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--primary-deep)}
+  .brand h1{font-size:1.9rem;font-weight:900;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+  .brand p{color:var(--ink-soft);font-size:.95rem;max-width:46ch;margin-top:6px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .tbtn{
+    font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);
+    color:var(--ink-soft);border-radius:11px;padding:9px 13px;font-size:.84rem;font-weight:800;
+    box-shadow:var(--shadow-sm);transition:.16s;display:inline-flex;align-items:center;gap:6px;
+  }
+  .tbtn:hover{color:var(--primary-deep);border-color:var(--primary);transform:translateY(-1px)}
+
+  main{position:relative;z-index:10;max-width:var(--maxw);margin:0 auto;padding:8px 22px 90px}
+
+  /* ---- hero dashboard ---- */
+  .hero{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:26px;margin:14px 0 8px;
+    display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;
+  }
+  .ring-wrap{position:relative;width:148px;height:148px;flex:none}
+  .ring-wrap svg{transform:rotate(-90deg)}
+  .ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-num b{font-size:2.3rem;font-weight:900;letter-spacing:-.03em;line-height:1}
+  .ring-num span{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+  .hero-copy h2{font-size:1.15rem;font-weight:900;margin-bottom:3px}
+  .hero-copy .msg{color:var(--ink-soft);font-size:.95rem;min-height:1.5em;transition:opacity .3s}
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  .chip{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 12px}
+  .chip b{display:block;font-size:1.35rem;font-weight:900;letter-spacing:-.02em}
+  .chip span{font-size:.74rem;font-weight:700;color:var(--muted);line-height:1.2;display:block;margin-top:1px}
+
+  /* ---- section nav ---- */
+  nav.jump{
+    position:sticky;top:14px;z-index:30;display:flex;gap:7px;flex-wrap:wrap;justify-content:center;
+    background:color-mix(in srgb, var(--surface) 78%, transparent);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:999px;padding:7px;margin:20px auto 6px;box-shadow:var(--shadow-sm);width:fit-content;max-width:100%;
+  }
+  nav.jump a{font-size:.82rem;font-weight:800;color:var(--ink-soft);text-decoration:none;padding:7px 13px;border-radius:999px;transition:.15s;white-space:nowrap}
+  nav.jump a:hover{background:var(--surface-2);color:var(--primary-deep)}
+
+  .section-head{display:flex;align-items:baseline;gap:12px;margin:34px 4px 14px}
+  .section-head h2{font-size:1.3rem;font-weight:900;letter-spacing:-.01em}
+  .section-head .count{font-size:.82rem;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:3px 10px;border-radius:999px}
+  .section-head .line{flex:1;height:1px;background:var(--line)}
+
+  /* ---- area cards ---- */
+  .area{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);margin-bottom:13px;overflow:hidden;transition:box-shadow .2s,border-color .25s,transform .2s;
+  }
+  .area.done{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary), var(--shadow)}
+  .area-head{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;user-select:none}
+  .area-head:hover{background:var(--surface-2)}
+  .area-idx{
+    flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    font-weight:900;font-size:.95rem;color:var(--primary-deep);background:var(--primary-soft);
+    transition:.25s;
+  }
+  .area.done .area-idx{background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff}
+  .area-title{flex:1;min-width:0}
+  .area-title b{display:block;font-weight:800;font-size:1.02rem;letter-spacing:-.01em}
+  .area-mini{display:flex;align-items:center;gap:9px;margin-top:5px}
+  .mini-track{flex:1;max-width:240px;height:7px;border-radius:7px;background:var(--rest-soft);overflow:hidden}
+  .mini-fill{height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,var(--primary),var(--primary-deep));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .mini-pct{font-size:.74rem;font-weight:800;color:var(--muted);min-width:30px}
+  .status{flex:none;font-size:.72rem;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap;transition:.25s}
+  .status.rest{background:var(--rest-soft);color:var(--ink-soft)}
+  .status.prog{background:var(--amber-soft);color:var(--amber)}
+  .status.done{background:var(--primary-soft);color:var(--primary-deep)}
+  .chev{flex:none;color:var(--muted);transition:transform .25s;font-size:.8rem}
+  .area.open .chev{transform:rotate(90deg)}
+  .area-body{display:none;padding:4px 18px 20px;border-top:1px solid var(--line)}
+  .area.open .area-body{display:block;animation:slidein .3s ease}
+  @keyframes slidein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  .requires{background:var(--surface-2);border-radius:var(--radius-sm);padding:12px 14px;margin:14px 0;font-size:.9rem;color:var(--ink-soft)}
+  .requires b{color:var(--ink);font-weight:800}
+  .sub-label{font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 9px;display:flex;align-items:center;gap:7px}
+  .reflect{font-size:.86rem;color:var(--muted);font-style:italic;margin:-4px 0 8px}
+  textarea.note{
+    width:100%;font-family:inherit;font-size:.92rem;color:var(--ink);background:var(--surface-2);
+    border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 13px;resize:vertical;min-height:62px;line-height:1.55;transition:.15s;
+  }
+  textarea.note:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);background:var(--surface)}
+  textarea.note::placeholder{color:var(--muted)}
+
+  /* ---- custom check ---- */
+  .check{display:flex;align-items:flex-start;gap:11px;padding:9px 11px;border-radius:12px;cursor:pointer;transition:background .15s}
+  .check:hover{background:var(--surface-2)}
+  .check input{position:absolute;opacity:0;width:0;height:0}
+  .box{
+    flex:none;width:23px;height:23px;border-radius:7px;border:2px solid var(--rest);
+    background:var(--surface);display:grid;place-items:center;margin-top:1px;transition:.2s;position:relative;
+  }
+  .box svg{width:14px;height:14px}
+  .box svg path{stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;fill:none;
+    stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .25s ease .03s}
+  .check input:checked + .box{
+    border-color:transparent;background:linear-gradient(135deg,var(--primary),var(--primary-deep));
+    animation:pop .32s cubic-bezier(.2,1.5,.4,1);
+  }
+  .check input:checked + .box svg path{stroke-dashoffset:0}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(.82)}100%{transform:scale(1)}}
+  .check .ctext{font-size:.93rem;color:var(--ink);transition:.2s;padding-top:1px}
+  .check input:checked ~ .ctext{color:var(--muted)}
+  .check input:checked ~ .ctext .done-tick{opacity:1}
+  .ev .check .ctext{font-size:.9rem}
+
+  /* commitments grid */
+  .commit-grid{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:10px}
+  .commit-grid .check{padding:12px 13px}
+
+  /* ---- log ---- */
+  .logwrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:16px;overflow-x:auto}
+  table.log{width:100%;border-collapse:collapse;font-size:.9rem;min-width:680px}
+  table.log th{text-align:left;font-weight:900;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line)}
+  table.log td{padding:5px 6px;vertical-align:top;border-bottom:1px solid var(--line-soft)}
+  table.log input,table.log textarea{width:100%;font-family:inherit;font-size:.88rem;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:8px;resize:vertical;transition:.15s}
+  table.log input:hover,table.log textarea:hover{background:var(--surface-2)}
+  table.log input:focus,table.log textarea:focus{outline:none;background:var(--surface);border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  table.log td.del{width:34px;text-align:center}
+  .rowdel{cursor:pointer;border:none;background:transparent;color:var(--muted);font-size:1rem;padding:6px;border-radius:8px;transition:.15s}
+  .rowdel:hover{color:var(--clay);background:var(--rest-soft)}
+  .addrow{margin-top:12px;font-family:inherit;cursor:pointer;border:1.5px dashed var(--line);background:transparent;color:var(--ink-soft);border-radius:12px;padding:11px;font-weight:800;font-size:.88rem;width:100%;transition:.15s}
+  .addrow:hover{border-color:var(--primary);color:var(--primary-deep);background:var(--primary-soft)}
+
+  /* ---- toast ---- */
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(140%);z-index:70;
+    background:var(--ink);color:var(--surface);font-weight:800;font-size:.92rem;padding:13px 20px;border-radius:14px;box-shadow:var(--shadow);transition:transform .45s cubic-bezier(.2,1.3,.4,1);max-width:90vw;text-align:center}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+
+  footer{position:relative;z-index:10;text-align:center;color:var(--muted);font-size:.8rem;font-weight:600;padding:0 22px 40px;max-width:var(--maxw);margin:0 auto}
+
+  @media(max-width:680px){
+    .hero{grid-template-columns:1fr;justify-items:center;text-align:center;gap:18px}
+    .chips{grid-template-columns:repeat(2,1fr)}
+    .hero-copy{width:100%}
+    .brand h1{font-size:1.6rem}
+    .area-mini{flex-wrap:wrap}
+  }
+  /* entrance */
+  .reveal{opacity:0;transform:translateY(10px);animation:rise .5s ease forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+
+  /* ---- print ---- */
+  @media print{
+    body{background:#fff}
+    body::before,#confetti,#topbar,.tools,nav.jump,.chev,.addrow,.rowdel,#toast{display:none !important}
+    .area-body{display:block !important}
+    .area,.hero,.logwrap,.commit-grid{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+    header.site{padding-top:0}
+    a[href]{color:inherit}
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="topbar"><div id="topbarFill"></div></div>
+
+<header class="site">
+  <div class="brand">
+    <div class="eyebrow">Development Journal</div>
+    <h1>ZH Becoming a Finance Analyst</h1>
+    <p>Turn the role into evidence. Rate where you are, take small actions, and collect proof of your skills for reviews, applications and interviews.</p>
+  </div>
+  <div class="tools">
+    <button class="tbtn" onclick="window.print()" title="Save a clean copy as PDF">🖨️ Print / PDF</button>
+    <button class="tbtn" onclick="exportData()" title="Download a backup">⤓ Backup</button>
+    <button class="tbtn" onclick="document.getElementById('importFile').click()" title="Restore from a backup">⤒ Restore</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+    <button class="tbtn" onclick="toggleTheme()" id="themeBtn">◐ Dim</button>
+    <button class="tbtn" onclick="resetAll()" title="Clear everything">↺ Reset</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero reveal" style="animation-delay:.05s">
+    <div class="ring-wrap">
+      <svg width="148" height="148" viewBox="0 0 148 148">
+        <circle cx="74" cy="74" r="62" fill="none" stroke="var(--ring-track)" stroke-width="13"/>
+        <circle id="ring" cx="74" cy="74" r="62" fill="none" stroke="url(#grad)" stroke-width="13"
+                stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"
+                style="transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)"/>
+        <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="var(--primary)"/><stop offset="1" stop-color="var(--primary-deep)"/>
+        </linearGradient></defs>
+      </svg>
+      <div class="ring-num"><b id="ringPct">0%</b><span>complete</span></div>
+    </div>
+    <div class="hero-copy">
+      <h2 id="heroTitle">Your evidence portfolio</h2>
+      <div class="msg" id="heroMsg"></div>
+      <div class="chips">
+        <div class="chip"><b id="cAreas">0/10</b><span>areas complete</span></div>
+        <div class="chip"><b id="cActions">0/30</b><span>actions taken</span></div>
+        <div class="chip"><b id="cEvidence">0/31</b><span>evidence collected</span></div>
+        <div class="chip"><b id="cCommit">0/14</b><span>values & skills</span></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="jump reveal" style="animation-delay:.12s">
+    <a href="#areas">Development areas</a>
+    <a href="#values">Values &amp; behaviours</a>
+    <a href="#skills">Skills to evidence</a>
+    <a href="#log">Development log</a>
+  </nav>
+
+  <div id="areas">
+    <div class="section-head"><h2>Development areas</h2><span class="count" id="areaCount">0 / 10</span><span class="line"></span></div>
+    <div id="areaList"></div>
+  </div>
+
+  <div id="values">
+    <div class="section-head"><h2>Values &amp; behaviours</h2><span class="count" id="valCount">0 / 6</span><span class="line"></span></div>
+    <p class="reflect" style="margin:0 4px 12px">The behaviours that sit alongside the technical skills — tick the ones you can already show.</p>
+    <div class="commit-grid" id="valList"></div>
+  </div>
+
+  <div id="skills">
+    <div class="section-head"><h2>Additional skills to evidence</h2><span class="count" id="skillCount">0 / 8</span><span class="line"></span></div>
+    <div class="commit-grid" id="skillList"></div>
+  </div>
+
+  <div id="log">
+    <div class="section-head"><h2>Development log</h2><span class="line"></span></div>
+    <p class="reflect" style="margin:0 4px 12px">A running record of what you did and what came of it — gold dust when an interview asks for a specific example.</p>
+    <div class="logwrap">
+      <table class="log">
+        <thead><tr><th>Date</th><th>Area</th><th>Action taken</th><th>Evidence / outcome</th><th>Next step</th><th></th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+      <button class="addrow" onclick="addLogRow()">+ Add a log entry</button>
+    </div>
+  </div>
+</main>
+
+<footer>Saved automatically on this device. Use <b>Backup</b> to keep a copy, or <b>Print / PDF</b> for a clean version to attach to applications.</footer>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+/* ---------------- DATA ---------------- */
+const AREAS=[
+ {t:"Budgeting & Forecasting",req:"Prepare budgets, support projections, analyse variances, and provide challenge to service areas.",
+  q:"What experience do I already have with budgets, forecasting, or variance analysis?",
+  a:["Review current budget-setting processes","Support or lead a forecast update","Practise explaining variances clearly"],
+  e:["Budget working papers","Forecast reports","Variance analysis examples","Feedback from managers"]},
+ {t:"Financial Control & Reconciliations",req:"Maintain strong controls, complete reconciliations, and identify issues or risks.",
+  q:"What reconciliations or controls have I managed or supported?",
+  a:["Document key reconciliations I complete","Identify one control improvement","Record examples of issue resolution"],
+  e:["Reconciliation schedules","Control improvement notes","Examples of resolved discrepancies"]},
+ {t:"Statutory Reporting & Accounts",req:"Support statutory accounts, government returns, and compliance reporting.",
+  q:"What exposure have I had to year-end work, returns, or external reporting?",
+  a:["Learn reporting deadlines and requirements","Assist with one return or year-end task","Build knowledge of compliance requirements"],
+  e:["Draft returns","Year-end task notes","Training records"]},
+ {t:"Tax, VAT & Banking",req:"Support tax strategy, banking matters, payment queries, and compliance with HMRC requirements.",
+  q:"What experience do I have with VAT, tax, banking systems, or payment controls?",
+  a:["Shadow tax or banking processes","Review guidance on VAT, CIS, P11D or HMRC requirements","Keep a log of banking or tax queries handled"],
+  e:["Case logs","Process notes","Examples of resolved queries"]},
+ {t:"Systems & Data Analysis",req:"Use Oracle, reporting tools, and financial systems to extract, analyse, and present data.",
+  q:"How confident am I using finance systems and producing meaningful reports?",
+  a:["Improve reporting skills in Oracle or related tools","Create one improved dashboard or report","Practise turning raw data into clear insight"],
+  e:["Reports produced","System training completed","Examples of data analysis"]},
+ {t:"Business Partnering & Advice",req:"Provide professional advice to managers, schools, and departments on finance issues and regulations.",
+  q:"How well do I explain finance matters to non-finance colleagues?",
+  a:["Attend meetings and contribute finance input","Prepare a short briefing for managers","Gather feedback on clarity and usefulness"],
+  e:["Meeting notes","Briefing papers","Feedback emails"]},
+ {t:"Audit, Compliance & Risk",req:"Liaise with auditors, support compliance, and identify risks including fraud risks.",
+  q:"What examples do I have of supporting audits, compliance, or risk reduction?",
+  a:["Record audit or compliance tasks supported","Note one risk identified and how it was managed","Review fraud awareness responsibilities"],
+  e:["Audit evidence","Compliance notes","Risk logs"]},
+ {t:"Communication, Presentation & Influencing",req:"Present financial information clearly, explain complex issues, and influence decisions.",
+  q:"How confident am I presenting financial information verbally and in writing?",
+  a:["Present a finance update in a meeting","Write a concise summary report","Practise tailoring technical content for different audiences"],
+  e:["Presentation slides","Reports written","Feedback from stakeholders"]},
+ {t:"Leadership, Initiative & Deputising",req:"Take ownership, support junior staff, and deputise for senior colleagues when needed.",
+  q:"What examples do I have of stepping up, mentoring, or leading tasks?",
+  a:["Volunteer to lead a small piece of work","Support or mentor a colleague","Keep examples of acting independently"],
+  e:["Examples of leadership tasks","Mentoring notes","Positive feedback"]},
+ {t:"Project & Service Improvement",req:"Contribute to projects, improve processes, and recommend practical changes.",
+  q:"Where have I improved a process, system, or way of working?",
+  a:["Identify one improvement opportunity","Propose a practical solution","Measure the outcome where possible"],
+  e:["Before-and-after examples","Project notes","Improvement outcomes"]},
+];
+const VALUES=[
+ "I collaborate proactively across teams and with service managers.",
+ "I lead inclusively and support others respectfully.",
+ "I embrace change and adapt when priorities shift.",
+ "I show curiosity by asking questions and looking for better ways of working.",
+ "I celebrate success and share learning with others.",
+ "I demonstrate accountability, professionalism, and sound judgement.",
+];
+const SKILLS=[
+ "I take financial control issues into account across other areas and can advise on systems that uphold sound financial control.",
+ "I can make decisions on open-ended issues and explain the value of the decision taken.",
+ "I can contribute to system design, identify improvement opportunities, and propose practical IT or finance system solutions.",
+ "I can explain complex financial issues clearly to non-financial managers, directors, and members.",
+ "I demonstrate strong interpersonal, negotiating, and influencing skills.",
+ "I demonstrate strong computer literacy and IT skills.",
+ "I build effective working relationships, trust, and partnerships with internal and external contacts.",
+ "I manage resources and projects effectively, planning work to meet individual, team, and departmental objectives.",
+];
+
+const TOTAL_ACTIONS=AREAS.reduce((n,a)=>n+a.a.length,0);
+const TOTAL_EVIDENCE=AREAS.reduce((n,a)=>n+a.e.length,0);
+const TOTAL_ALL=TOTAL_ACTIONS+TOTAL_EVIDENCE+VALUES.length+SKILLS.length;
+const RING_C=389.6;
+
+/* ---------------- STATE ---------------- */
+const KEY='fa_planner_v1';
+let state=load();
+function blank(){
+  return {
+    areas:AREAS.map(a=>({a:a.a.map(()=>false),e:a.e.map(()=>false),pos:"",ev:""})),
+    values:VALUES.map(()=>false), skills:SKILLS.map(()=>false),
+    log:[], theme:'light', milestones:[], areasDone:[]
+  };
+}
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.areas)return Object.assign(blank(),s);}catch(e){}
+  return blank();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+/* ---------------- RENDER ---------------- */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function checkRow(group,kind,i,text,checked,extraClass){
+  return `<label class="check ${extraClass||''}">
+    <input type="checkbox" data-g="${group}" data-k="${kind}" data-i="${i}" ${checked?'checked':''}>
+    <span class="box"><svg viewBox="0 0 18 18"><path d="M3.5 9.5 L7.2 13 L14.5 5"/></svg></span>
+    <span class="ctext">${esc(text)}</span>
+  </label>`;
+}
+function renderAreas(){
+  $('areaList').innerHTML=AREAS.map((a,ai)=>{
+    const st=state.areas[ai];
+    return `<div class="area reveal" data-area="${ai}" style="animation-delay:${.15+ai*.03}s">
+      <div class="area-head" onclick="toggleArea(${ai})">
+        <div class="area-idx">${ai+1}</div>
+        <div class="area-title">
+          <b>${esc(a.t)}</b>
+          <div class="area-mini">
+            <div class="mini-track"><div class="mini-fill" data-mini="${ai}"></div></div>
+            <span class="mini-pct" data-minipct="${ai}">0%</span>
+          </div>
+        </div>
+        <span class="status" data-status="${ai}"></span>
+        <span class="chev">▸</span>
+      </div>
+      <div class="area-body">
+        <div class="requires"><b>The role asks you to:</b> ${esc(a.req)}</div>
+        <div class="sub-label">📍 Where I am now</div>
+        <p class="reflect">${esc(a.q)}</p>
+        <textarea class="note" data-pos="${ai}" placeholder="Jot down your honest starting point…">${esc(st.pos)}</textarea>
+        <div class="sub-label">🎯 Actions to develop</div>
+        ${a.a.map((x,i)=>checkRow(ai,'a',i,x,st.a[i])).join('')}
+        <div class="sub-label">📎 Evidence I can collect</div>
+        <div class="ev">${a.e.map((x,i)=>checkRow(ai,'e',i,x,st.e[i])).join('')}</div>
+        <div class="sub-label">🗂️ My evidence &amp; achievements</div>
+        <textarea class="note" data-ev="${ai}" placeholder="Log specific outputs, examples or wins here — these become your interview answers…">${esc(st.ev)}</textarea>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderCommit(){
+  $('valList').innerHTML=VALUES.map((v,i)=>checkRow('values','v',i,v,state.values[i])).join('');
+  $('skillList').innerHTML=SKILLS.map((v,i)=>checkRow('skills','s',i,v,state.skills[i])).join('');
+}
+const LOG_AREAS=AREAS.map(a=>a.t).concat(['Values & behaviours','Other']);
+function renderLog(){
+  const b=$('logBody');
+  b.innerHTML=state.log.map((r,i)=>`<tr>
+    <td><input type="date" data-log="${i}" data-f="date" value="${esc(r.date||'')}"></td>
+    <td><input list="logAreas" data-log="${i}" data-f="area" value="${esc(r.area||'')}" placeholder="Area"></td>
+    <td><textarea rows="1" data-log="${i}" data-f="action" placeholder="What you did">${esc(r.action||'')}</textarea></td>
+    <td><textarea rows="1" data-log="${i}" data-f="outcome" placeholder="Evidence / outcome">${esc(r.outcome||'')}</textarea></td>
+    <td><textarea rows="1" data-log="${i}" data-f="next" placeholder="Next step">${esc(r.next||'')}</textarea></td>
+    <td class="del"><button class="rowdel" onclick="delLogRow(${i})" title="Delete">✕</button></td>
+  </tr>`).join('');
+  if(!$('logAreas')){
+    const dl=document.createElement('datalist');dl.id='logAreas';
+    dl.innerHTML=LOG_AREAS.map(a=>`<option value="${esc(a)}">`).join('');
+    document.body.appendChild(dl);
+  }
+}
+
+/* ---------------- PROGRESS ---------------- */
+function areaCounts(ai){
+  const st=state.areas[ai];
+  const done=st.a.filter(Boolean).length+st.e.filter(Boolean).length;
+  const tot=st.a.length+st.e.length;
+  return {done,tot};
+}
+function refresh(animate){
+  let actions=0,evidence=0,areasComplete=0;
+  AREAS.forEach((a,ai)=>{
+    const st=state.areas[ai];
+    const ad=st.a.filter(Boolean).length, ed=st.e.filter(Boolean).length;
+    actions+=ad; evidence+=ed;
+    const {done,tot}=areaCounts(ai);
+    const pct=Math.round(done/tot*100);
+    const fill=document.querySelector(`[data-mini="${ai}"]`);
+    const pctEl=document.querySelector(`[data-minipct="${ai}"]`);
+    const stEl=document.querySelector(`[data-status="${ai}"]`);
+    const card=document.querySelector(`.area[data-area="${ai}"]`);
+    if(fill)fill.style.width=pct+'%';
+    if(pctEl)pctEl.textContent=pct+'%';
+    const complete=done===tot;
+    if(complete)areasComplete++;
+    if(stEl){
+      if(done===0){stEl.className='status rest';stEl.textContent='Not started';}
+      else if(!complete){stEl.className='status prog';stEl.textContent='In progress';}
+      else{stEl.className='status done';stEl.textContent='✓ Complete';}
+    }
+    if(card)card.classList.toggle('done',complete);
+  });
+  const values=state.values.filter(Boolean).length;
+  const skills=state.skills.filter(Boolean).length;
+  const allDone=actions+evidence+values+skills;
+  const pct=Math.round(allDone/TOTAL_ALL*100);
+
+  $('ring').style.strokeDashoffset=RING_C*(1-allDone/TOTAL_ALL);
+  $('topbarFill').style.width=pct+'%';
+  countUp($('ringPct'),pct,'%');
+  $('cAreas').textContent=areasComplete+'/10';
+  $('cActions').textContent=actions+'/'+TOTAL_ACTIONS;
+  $('cEvidence').textContent=evidence+'/'+TOTAL_EVIDENCE;
+  $('cCommit').textContent=(values+skills)+'/'+(VALUES.length+SKILLS.length);
+  $('areaCount').textContent=areasComplete+' / 10';
+  $('valCount').textContent=values+' / 6';
+  $('skillCount').textContent=skills+' / 8';
+  $('heroMsg').textContent=message(pct);
+  return {pct,areasComplete};
+}
+function message(p){
+  if(p===0)return "Every analyst started exactly here. Open one area and make a first move.";
+  if(p<25)return "You're underway — momentum builds with each tick.";
+  if(p<50)return "A real start. Your evidence base is taking shape nicely.";
+  if(p<75)return "Over halfway — this is becoming a genuine portfolio.";
+  if(p<100)return "So close. A few more and you've got a compelling case.";
+  return "Complete. You've built evidence across every area — go and get that role. 🌟";
+}
+let countTimer=null;
+function countUp(el,target,suffix){
+  const cur=parseInt(el.textContent)||0;
+  if(cur===target){el.textContent=target+suffix;return;}
+  clearInterval(countTimer);
+  let v=cur;const step=cur<target?1:-1;
+  countTimer=setInterval(()=>{v+=step;el.textContent=v+suffix;if(v===target)clearInterval(countTimer);},14);
+}
+
+/* ---------------- INTERACTION ---------------- */
+function toggleArea(ai){document.querySelector(`.area[data-area="${ai}"]`).classList.toggle('open');}
+
+document.addEventListener('change',e=>{
+  const cb=e.target.closest('input[type=checkbox]');
+  if(cb){
+    const g=cb.dataset.g,k=cb.dataset.k,i=+cb.dataset.i,val=cb.checked;
+    const before=getAreaDoneSet();           // snapshot BEFORE applying
+    if(g==='values')state.values[i]=val;
+    else if(g==='skills')state.skills[i]=val;
+    else{const ai=+g;state.areas[ai][k][i]=val;}
+    save();
+    const {pct}=refresh(true);
+    afterTick(g,val,before);
+    checkMilestones(pct);
+    return;
+  }
+  const lg=e.target.closest('[data-log]');
+  if(lg){state.log[+lg.dataset.log][lg.dataset.f]=e.target.value;save();}
+});
+document.addEventListener('input',e=>{
+  const p=e.target.closest('[data-pos]'); if(p){state.areas[+p.dataset.pos].pos=e.target.value;save();return;}
+  const ev=e.target.closest('[data-ev]'); if(ev){state.areas[+ev.dataset.ev].ev=e.target.value;save();return;}
+  const lg=e.target.closest('[data-log]'); if(lg){state.log[+lg.dataset.log][lg.dataset.f]=e.target.value;save();}
+});
+function getAreaDoneSet(){
+  return AREAS.map((a,ai)=>{const {done,tot}=areaCounts(ai);return done===tot;});
+}
+function afterTick(g,val,before){
+  if(g==='values'||g==='skills')return;
+  const ai=+g;const {done,tot}=areaCounts(ai);
+  if(val && done===tot && !before[ai]){
+    const card=document.querySelector(`.area[data-area="${ai}"]`);
+    const r=card.getBoundingClientRect();
+    burst(r.left+30, r.top+30);
+    toast(`🌱 ${AREAS[ai].t} — complete! Evidence in the bag.`);
+  }
+}
+function checkMilestones(pct){
+  [25,50,75,100].forEach(m=>{
+    if(pct>=m && !state.milestones.includes(m)){
+      state.milestones.push(m);save();
+      if(m===100){bigBurst();toast("🏆 Whole journal complete — what a portfolio!");}
+      else{bigBurst();toast(`✨ ${m}% there — keep going!`);}
+    }
+  });
+  // allow re-celebration if user drops below then crosses again
+  state.milestones=state.milestones.filter(m=>pct>=m);save();
+}
+
+/* ---------------- LOG ROWS ---------------- */
+function addLogRow(){
+  const today=new Date().toISOString().slice(0,10);
+  state.log.push({date:today,area:'',action:'',outcome:'',next:''});save();renderLog();
+}
+function delLogRow(i){state.log.splice(i,1);save();renderLog();}
+
+/* ---------------- THEME ---------------- */
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',state.theme==='dim'?'dim':'light');
+  $('themeBtn').textContent=state.theme==='dim'?'☀ Light':'◐ Dim';
+}
+function toggleTheme(){state.theme=state.theme==='dim'?'light':'dim';save();applyTheme();}
+
+/* ---------------- DATA IO ---------------- */
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=u;a.download='finance-analyst-journal.json';a.click();URL.revokeObjectURL(u);
+  toast('Backup downloaded ⤓');
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(d&&d.areas){state=Object.assign(blank(),d);save();renderAll();toast('Backup restored ⤒');}else toast('That file didn\'t look right.');}catch(err){toast('Could not read that file.');}};
+  r.readAsText(f);e.target.value='';
+}
+function resetAll(){
+  if(!confirm('Clear all progress, notes and log entries on this device? This cannot be undone.'))return;
+  state=blank();save();renderAll();toast('Fresh start ↺');
+}
+
+/* ---------------- TOAST ---------------- */
+let toastTimer=null;
+function toast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ---------------- CONFETTI ---------------- */
+const cv=$('confetti'),ctx=cv.getContext('2d');let parts=[],raf=null;
+function size(){cv.width=innerWidth;cv.height=innerHeight;}
+size();addEventListener('resize',size);
+const COL=['#2f9b71','#7bc4a3','#c98a2b','#e8d9b5','#c77f5d','#8fb6a6','#46b487'];
+function spawn(x,y,n,power){
+  for(let i=0;i<n;i++){
+    const ang=Math.random()*Math.PI*2, sp=power*(.4+Math.random());
+    parts.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-power*.4,
+      g:.16+Math.random()*.08, s:5+Math.random()*6, rot:Math.random()*6.28,
+      vr:(Math.random()-.5)*.3, life:0, max:70+Math.random()*40,
+      c:COL[Math.floor(Math.random()*COL.length)], shape:Math.random()<.5?0:1});
+  }
+  if(!raf)loop();
+}
+function burst(x,y){spawn(x,y,42,7);}
+function bigBurst(){
+  spawn(innerWidth*.5, innerHeight*.32, 90, 11);
+  setTimeout(()=>spawn(innerWidth*.25,innerHeight*.4,50,9),120);
+  setTimeout(()=>spawn(innerWidth*.75,innerHeight*.4,50,9),220);
+}
+function loop(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{
+    p.life++;p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.rot+=p.vr;
+    const a=Math.max(0,1-p.life/p.max);
+    ctx.save();ctx.globalAlpha=a;ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;
+    if(p.shape===0)ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);
+    else{ctx.beginPath();ctx.arc(0,0,p.s/2,0,6.28);ctx.fill();}
+    ctx.restore();
+  });
+  parts=parts.filter(p=>p.life<p.max && p.y<cv.height+40);
+  if(parts.length)raf=requestAnimationFrame(loop);else{raf=null;ctx.clearRect(0,0,cv.width,cv.height);}
+}
+
+/* ---------------- INIT ---------------- */
+function renderAll(){renderAreas();renderCommit();renderLog();applyTheme();refresh(false);}
+renderAll();
+if(state.log.length===0)addLogRow();
+</script>
+</body>
+</html>
